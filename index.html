@@ -124,6 +124,8 @@ th{color:var(--mut);font-size:13px;font-weight:500}
 .rl{margin:0;padding-left:20px;text-align:left}.rl li{margin:4px 0}
 .gpp input,.gpp textarea{font:inherit;color:var(--tx);background:var(--sf);border:0;border-radius:16px;padding:11px 14px}
 [data-t^="cuentas"]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.login{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px}
+.login input{font:inherit;color:var(--tx);background:var(--sf);border:0;border-radius:16px;padding:12px 14px}
 </style>
 </head>
 <body>
@@ -150,9 +152,9 @@ th{color:var(--mut);font-size:13px;font-weight:500}
       <button class="tile wide" data-go="gatos"><span style="font-size:28px">🐱</span><b>Korra y Kevin</b><span style="font-size:28px">🐱</span></button>
       <button class="tile wide" data-go="fechas"><b>Fechas importantes</b></button>
     </section>
-    <section class="view" id="v-faltan"><p class="sub">Tocá para marcar como comprado</p><div class="list" id="l-faltan"></div>
+    <section class="view" id="v-faltan"><h2>Lo que falta</h2><p class="sub">Tocá para marcar como comprado</p><div class="list" id="l-faltan"></div>
       <div class="addr"><input id="in-faltan" type="text" placeholder="Ej: detergente"><button class="rg" data-al="faltan">Agregar</button></div><button class="reg" data-cl="faltan" style="margin:0 auto 8px">Quitar tildados</button>
-      <h2 style="margin-top:22px">Lo que tengo</h2><p class="sub">Con esto armamos el menú</p>
+      <h2 style="margin-top:22px">Lo que tenemos</h2><p class="sub">Con esto armamos el menú</p>
       <div class="list" id="l-tengo"></div>
       <div class="addr" style="flex-wrap:wrap"><input id="hin" type="text" placeholder="Ej: arroz" style="flex:1 1 100%"><input id="hq" type="number" inputmode="decimal" min="0" step="any" placeholder="Cantidad" style="flex:1"><select id="hu" aria-label="Unidad"><option>unid.</option><option>kg</option><option>g</option><option>L</option><option>mL</option><option>paquete</option><option>lata</option><option>docena</option></select><button class="rg" id="hadd">Agregar</button></div>
       <button class="mbtn" id="menu" aria-label="Menú semanal">🍽️</button><p class="sub">Menú semanal</p>
@@ -185,6 +187,7 @@ th{color:var(--mut);font-size:13px;font-weight:500}
     <button class="i" data-go="ver"><span class="p"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg></span>Ver</button>
     <button class="i" data-go="cuentas"><span class="p"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg></span>Cuentas</button>
   </nav>
+<div class="login" id="login"><p id="lw" class="sub">Cargando...</p><div id="lf" style="display:none;width:100%;max-width:320px;text-align:center"><h2>Nuestra casa</h2><p class="sub">Entrá con tu cuenta</p><input id="le" type="email" autocomplete="username" placeholder="Correo" style="width:100%;margin-bottom:8px"><input id="lp" type="password" autocomplete="current-password" placeholder="Contraseña" style="width:100%"><button class="opt" id="lgo" style="text-align:center;background:var(--pr);color:var(--bg);margin-top:12px">Entrar</button><p id="lm" class="sub" style="color:#e5484d"></p></div></div>
 <input type="file" id="file" accept="image/*" hidden>
 <div class="cam" id="cam"><video id="cv" autoplay playsinline muted></video><img id="cpi" alt=""><video id="cpv" playsinline loop muted autoplay></video><div id="cmsg" class="vcap"></div>
 <div class="vb live"><button id="cshot">Foto</button><button id="crec">Video 6 s</button><button id="cflip">Girar</button><button id="cclose">Cerrar</button></div>
@@ -197,8 +200,9 @@ th{color:var(--mut);font-size:13px;font-weight:500}
   <div class="rs" id="rs"><div class="rp" role="dialog" aria-label="Registros"><div class="rh"><b id="rt"></b><button class="ib" id="rclose" aria-label="Cerrar">✕</button></div><div id="rb"></div></div></div>
 </div>
 <script type="module">
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot as fsOnSnapshot, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 var firebaseConfig={apiKey:"AIzaSyDkAIwuZKpKTLaA2Jm7b955wnnYoRebavg",authDomain:"nuestra-casa-kyf.firebaseapp.com",projectId:"nuestra-casa-kyf",storageBucket:"nuestra-casa-kyf.firebasestorage.app",messagingSenderId:"809035637771",appId:"1:809035637771:web:2045fe745da7f02bb6530e"};
 var CASA="GngjtUArJqs6CmQtH6Q";
 var T={inicio:"Nuestra casa",faltan:"Almacén",metas:"Metas y deseos",ver:"Ver juntos",cuentas:"Cuentas",gatos:"Korra y Kevin",fechas:"Fechas importantes",recetas:"Recetas"};
@@ -265,9 +269,11 @@ draw();drawG();drawH();drawF();
 var READY=false,LAST={};
 var GETV={L:function(){return L},HAVE:function(){return HAVE},FE:function(){return FE},G:function(){return G},HG:function(){return HG},HC:function(){return HC}};
 var SETV={L:function(v){L=v},HAVE:function(v){HAVE=v},FE:function(v){FE=v},G:function(v){G=v},HG:function(v){HG=v},HC:function(v){HC=v}};
-var fb=initializeApp(firebaseConfig),fdb=getFirestore(fb),col=collection(fdb,"casas",CASA,"datos");
+var AUTHED=false,QUE=[];
+function onSnapshot(c,f){if(AUTHED)return fsOnSnapshot(c,f);QUE.push([c,f])}
+var fb=initializeApp(firebaseConfig),fdb=getFirestore(fb),auth=getAuth(fb),col=collection(fdb,"casas",CASA,"datos");
 var PIN={Franco:"",Kenya:""},TH={pr:"",bg:""},PH={},ST=[],CH=[],ID=localStorage.getItem("casa-id")||"",MODE=localStorage.getItem("casa-mode")||"auto",cur="",pm="",VL=[],VI=0,QC="Todo";
-GETV.PIN=function(){return PIN};SETV.PIN=function(v){PIN=v};GETV.TH=function(){return TH};SETV.TH=function(v){TH=v};
+GETV.PIN=function(){return PIN};SETV.PIN=function(v){PIN=v};
 var fcol=collection(fdb,"casas",CASA,"fotos"),ccol=collection(fdb,"casas",CASA,"chat");
 function hrs(ts){return Math.max(1,Math.round((Date.now()-ts)/3600000))}
 function mineS(n){var c=Date.now()-864e5;return ST.filter(function(x){return x.w===n&&x.ts>c}).sort(function(a,b){return a.ts-b.ts})}
@@ -290,7 +296,7 @@ function closeP(){$("#gp").classList.remove("on")}
 function chips(o,c,a){return'<div class="chips">'+o.map(function(x){return'<button class="chip'+(x===c?' on':'')+'" data-'+a+'="'+x+'">'+x+'</button>'}).join("")+'</div>'}
 function lab(t){return'<p class="sub" style="margin:10px 0 4px">'+t+'</p>'}
 function panelId(){panel("¿De quién es este celular?",chips(["Franco","Kenya","Casa"],ID,"id")+'<p class="sub">Lo podés cambiar después desde el menú.</p>')}
-function panelMenu(){panel("Menú",lab("Este celular es de")+chips(["Franco","Kenya","Casa"],ID,"id")+[["q","Consultas"],["t","Apariencia"],["g","Historias guardadas"],["d","Borrar registros"],["r","Refrescar la app"]].map(function(x){return'<button class="opt" data-ma="'+x[0]+'">'+x[1]+'</button>'}).join(""))}
+function panelMenu(){panel("Menú",lab("Este celular es de")+chips(["Franco","Kenya","Casa"],ID,"id")+[["q","Consultas"],["t","Apariencia"],["g","Historias guardadas"],["d","Borrar registros"],["r","Refrescar la app"],["x","Cerrar sesión"]].map(function(x){return'<button class="opt" data-ma="'+x[0]+'">'+x[1]+'</button>'}).join(""))}
 function panelCircle(n){cur=n;panel(n,'<button class="opt" data-ma="c">Sacar foto o video</button><button class="opt" data-ma="s">Elegir foto de la galería</button><button class="opt" data-ma="p">Cambiar foto de perfil</button>'+(mineS(n).length?'<button class="opt" data-ma="ver">Ver mis historias</button>':'')+'<p class="sub">Las historias se borran solas al pasar un día, salvo que las guardes.</p>')}
 function shrink(f,mx,q,cb){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var k=Math.min(1,mx/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",q))};im.src=r.result};r.readAsDataURL(f)}
 $("#file").addEventListener("change",function(){var f=this.files[0];if(!f)return;
@@ -311,7 +317,7 @@ function runQ(){var q=($("#qi")?$("#qi").value:"").toLowerCase(),R=[];function a
   $("#qr").innerHTML=R.length?R.slice(0,80).map(function(r){return'<div class="it"><span class="t">'+esc(r.t)+'<br><span class="m">'+r.c+(r.x?" \u00b7 "+esc(r.x):"")+'</span></span></div>'}).join(""):'<p class="sub">Sin resultados.</p>'}
 var PR=["#6b3fd4","#e1306c","#f9a03f","#2e9e6b","#2b7de9","#c2185b"],BGS=["#fbf8ff","#f3f7ff","#fff1f5","#eef8f1","#14121c","#101a14","#0b0b0f"];
 function sw(a){return function(c){return'<button class="sw" data-'+a+'="'+c+'" style="background:'+c+'" aria-label="'+c+'"></button>'}}
-function panelT(){panel("Apariencia",lab("Modo (solo este celular)")+chips(["Auto","Claro","Oscuro"],{auto:"Auto",light:"Claro",dark:"Oscuro"}[MODE],"tm")+lab("Color principal (todos los celulares)")+'<div class="chips">'+PR.map(sw("tc")).join("")+'<input type="color" data-ti="1" value="'+(TH.pr||"#6b3fd4")+'" aria-label="Otro color"></div>'+lab("Fondo")+'<div class="chips"><button class="chip" data-tb="">Auto</button>'+BGS.map(sw("tb")).join("")+'</div>')}
+function panelT(){panel("Apariencia",lab("Modo (solo este celular y perfil)")+chips(["Auto","Claro","Oscuro"],{auto:"Auto",light:"Claro",dark:"Oscuro"}[MODE],"tm")+lab("Color principal (solo este celular y perfil)")+'<div class="chips">'+PR.map(sw("tc")).join("")+'<input type="color" data-ti="1" value="'+(TH.pr||"#6b3fd4")+'" aria-label="Otro color"></div>'+lab("Fondo (solo este celular y perfil)")+'<div class="chips"><button class="chip" data-tb="">Auto</button>'+BGS.map(sw("tb")).join("")+'</div>')}
 function panelD(){panel("Borrar registros",'<p class="sub" style="margin:0 0 8px">Se borra en todos los celulares.</p>'+[["g","Registros de gatos"],["c","Pagos de cuentas"],["m","Chat completo"],["h","Historias guardadas"],["f","Fechas que ya pasaron"]].map(function(x){return'<button class="opt" data-dr="'+x[0]+'">'+x[1]+'</button>'}).join(""))}
 function del(k){if(!confirm("¿Seguro? No se puede deshacer."))return;
   if(k==="g"){HG=[];G={korra:"",kevin:"",comida:"",arena:""};drawG()}else if(k==="c")HC=[];
@@ -320,20 +326,20 @@ function del(k){if(!confirm("¿Seguro? No se puede deshacer."))return;
   else if(k==="f"){var t=new Date();t=new Date(t.getFullYear(),t.getMonth(),t.getDate());FE=FE.filter(function(x){return days(x,t)>=0});drawF()}closeP()}
 function panelSaved(){var l=ST.filter(function(x){return x.keep}).sort(function(a,b){return b.ts-a.ts});VL=l;panel("Historias guardadas",l.length?'<div class="grid3">'+l.map(function(x,i){return'<button data-sv="'+i+'"><img src="'+x.img+'" alt=""></button>'}).join("")+'</div>':'<p class="sub">Todavía no guardaste ninguna.</p>')}
 function refresh(){var P=window.caches?caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}):Promise.resolve();P.then(function(){return navigator.serviceWorker?navigator.serviceWorker.getRegistrations():[]}).then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}).then(function(){location.reload()},function(){location.reload()})}
-function act(a){if(a==="c"){closeP();openCam()}else if(a==="ver"){closeP();openV(mineS(cur),0)}else if(a==="s"||a==="p"){pm=a;var f=$("#file");f.value="";f.click()}else if(a==="q")panelQ();else if(a==="t")panelT();else if(a==="g")panelSaved();else if(a==="d")panelD();else if(a==="r")refresh()}
+function act(a){if(a==="c"){closeP();openCam()}else if(a==="ver"){closeP();openV(mineS(cur),0)}else if(a==="s"||a==="p"){pm=a;var f=$("#file");f.value="";f.click()}else if(a==="q")panelQ();else if(a==="t")panelT();else if(a==="g")panelSaved();else if(a==="d")panelD();else if(a==="r")refresh();else if(a==="x")signOut(auth).then(function(){location.reload()})}
 document.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var d=b.dataset,i=b.id;
   if(i==="bmenu")panelMenu();else if(i==="bchat")openChat();else if(i==="gx")closeP();else if(i==="cx")$("#cs").classList.remove("on");else if(i==="csend")sendC();
-  else if(d.pf)tapCircle(d.pf,b);else if(d.pl)panelCircle(d.pl);else if(d.id){ID=d.id;localStorage.setItem("casa-id",ID);panelMenu()}else if(d.ma)act(d.ma);
+  else if(d.pf)tapCircle(d.pf,b);else if(d.pl)panelCircle(d.pl);else if(d.id){ID=d.id;localStorage.setItem("casa-id",ID);loadTh();applyTheme();panelMenu()}else if(d.ma)act(d.ma);
   else if(d.pn){var m=CH.filter(function(x){return x.id===d.pn})[0];if(m){PIN[ID]=PIN[ID]===m.t?"":m.t;drawCircles();drawChat()}}
   else if(d.qc){QC=d.qc;var v=$("#qi").value;panelQ();$("#qi").value=v;runQ()}
-  else if(d.tm){MODE={Auto:"auto",Claro:"light",Oscuro:"dark"}[d.tm];localStorage.setItem("casa-mode",MODE);applyTheme();panelT()}
-  else if(d.tc!==undefined){TH.pr=d.tc;applyTheme();panelT()}else if(d.tb!==undefined){TH.bg=d.tb;applyTheme();panelT()}
+  else if(d.tm){MODE={Auto:"auto",Claro:"light",Oscuro:"dark"}[d.tm];saveTh();applyTheme();panelT()}
+  else if(d.tc!==undefined){TH.pr=d.tc;saveTh();applyTheme();panelT()}else if(d.tb!==undefined){TH.bg=d.tb;saveTh();applyTheme();panelT()}
   else if(d.dr)del(d.dr);else if(d.sv!==undefined){closeP();openV(VL,+d.sv)}
   else if(i==="vx")$("#viewer").classList.remove("on");
   else if(i==="vk"){var x=VL[VI];x.keep=!x.keep;setDoc(doc(fcol,x.id),{keep:x.keep},{merge:true});showV()}
   else if(i==="vd"){if(confirm("¿Borrar esta historia?")){deleteDoc(doc(fcol,VL[VI].id));VL.splice(VI,1);if(!VL.length)$("#viewer").classList.remove("on");else{VI=Math.min(VI,VL.length-1);showV()}}}});
 $("#vimg").addEventListener("click",function(){VI=(VI+1)%VL.length;showV()});
-document.addEventListener("input",function(e){if(e.target.id==="qi")runQ();else if(e.target.dataset.ti){TH.pr=e.target.value;applyTheme();setTimeout(flush,0)}});
+document.addEventListener("input",function(e){if(e.target.id==="qi")runQ();else if(e.target.dataset.ti){TH.pr=e.target.value;saveTh();applyTheme()}});
 $("#ci").addEventListener("keydown",function(e){if(e.key==="Enter")sendC()});
 $("#vvid").addEventListener("click",function(){VI=(VI+1)%VL.length;showV()});
 var CS=null,CF="environment",CAP=null,RC=null,RT=0;
@@ -382,7 +388,14 @@ document.addEventListener("click",function(e){var b=e.target.closest("button");i
   else if(d.cd!==undefined){if(confirm("¿Borrar esta cuenta?")){L.cuentas.splice(+d.cd,1);draw();closeP()}}
   else if(d.cs!==undefined){var c=L.cuentas[+d.cs],n=$("#cen").value.trim(),u=$("#cel").value.trim();if(!n)return;c[0]=n;if(u)c[2]=u;else c.length=Math.min(c.length,2);draw();closeP()}});
 drawRec();
-drawCircles();applyTheme();if(!ID)panelId();
+function thKey(){return"casa-th-"+(ID||"x")}
+function saveTh(){try{localStorage.setItem(thKey(),JSON.stringify({pr:TH.pr,bg:TH.bg,mode:MODE}))}catch(e){}}
+function loadTh(){var o=null;try{o=JSON.parse(localStorage.getItem(thKey())||"null")}catch(e){}TH={pr:o?o.pr:"",bg:o?o.bg:""};MODE=o?o.mode:(localStorage.getItem("casa-mode")||"auto")}
+onAuthStateChanged(auth,function(u){if(u){AUTHED=true;$("#login").style.display="none";QUE.forEach(function(a){fsOnSnapshot(a[0],a[1])});QUE=[]}else{$("#login").style.display="flex";$("#lw").style.display="none";$("#lf").style.display="block"}});
+function doLogin(){var e=$("#le").value.trim(),p=$("#lp").value;if(!e||!p)return;$("#lm").textContent="";signInWithEmailAndPassword(auth,e,p).catch(function(){$("#lm").textContent="Correo o contraseña incorrectos."})}
+document.addEventListener("click",function(e){if(e.target.id==="lgo")doLogin()});
+$("#lp").addEventListener("keydown",function(e){if(e.key==="Enter")doLogin()});
+loadTh();drawCircles();applyTheme();if(!ID)panelId();
 
 
 function flush(){if(!READY)return;Object.keys(GETV).forEach(function(k){var s=JSON.stringify(GETV[k]());if(s!==LAST[k]){LAST[k]=s;setDoc(doc(col,k),{v:s}).catch(function(){})}})}
